@@ -19,6 +19,7 @@ from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 from fake_quicksync import good_archive  # noqa: E402
 
 from htnd_gui import node, paths, quicksync, settings  # noqa: E402
+from htnd_gui.system import EXE_SUFFIX as EXE  # noqa: E402
 from htnd_gui.ui import start_flow  # noqa: E402
 
 
@@ -36,7 +37,7 @@ class Rig:
         self.app = QApplication.instance() or QApplication([])
         self.settings = settings.Settings()
         paths.managed_bin_dir().mkdir(parents=True, exist_ok=True)
-        for name in ("htnd.exe", "htnctl.exe"):  # Not programs: nothing answers, and nothing is started.
+        for name in (f"htnd{EXE}", f"htnctl{EXE}"):  # Not programs: nothing answers, and nothing is started.
             (paths.managed_bin_dir() / name).write_bytes(name.encode())
         self.manager = node.NodeManager(lambda: self.settings)
         self.starts: list[dict] = []

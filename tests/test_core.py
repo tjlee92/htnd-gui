@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import pytest
 
 from htnd_gui import logparse, nodeargs, paths, settings
+from htnd_gui.system import DATA_FOLDER, EXE_SUFFIX as EXE  # noqa: E402
 from htnd_gui.restart import RestartPolicy
 
 
@@ -19,8 +20,8 @@ def isolated_home(tmp_path, monkeypatch):
 # ---- paths and settings ----
 
 def test_default_data_folder_is_next_to_the_exe(isolated_home):
-    assert paths.default_data_dir() == isolated_home / "htnd"
-    assert settings.Settings().data_folder() == isolated_home / "htnd"
+    assert paths.default_data_dir() == isolated_home / DATA_FOLDER
+    assert settings.Settings().data_folder() == isolated_home / DATA_FOLDER
 
 
 def test_source_run_never_uses_a_real_folder(monkeypatch):
@@ -65,14 +66,14 @@ def test_broken_settings_file_gives_defaults(isolated_home):
 
 def test_htnctl_sits_beside_htnd():
     s = settings.Settings()
-    assert s.htnctl_exe() == s.htnd_exe().with_name("htnctl.exe")
+    assert s.htnctl_exe() == s.htnd_exe().with_name(f"htnctl{EXE}")
 
 
 # ---- command line ----
 
 def test_args_for_mainnet_default(isolated_home):
     args = nodeargs.build_args(settings.Settings())
-    assert args == [f"--appdir={isolated_home / 'htnd'}", "--utxoindex"]
+    assert args == [f"--appdir={isolated_home / DATA_FOLDER}", "--utxoindex"]
 
 
 def test_args_testnet_with_extra_always_has_utxo_index(isolated_home):
@@ -94,7 +95,7 @@ def test_bare_rpclisten_host_uses_the_default_port():
 
 def test_users_own_example_command_line(isolated_home):
     s = settings.Settings(extra_args="-a 203.0.113.5:42421 --saferpc --rpclisten=0.0.0.0")
-    assert nodeargs.build_args(s) == [f"--appdir={isolated_home / 'htnd'}", "--utxoindex", "-a", "203.0.113.5:42421", "--saferpc", "--rpclisten=0.0.0.0"]
+    assert nodeargs.build_args(s) == [f"--appdir={isolated_home / DATA_FOLDER}", "--utxoindex", "-a", "203.0.113.5:42421", "--saferpc", "--rpclisten=0.0.0.0"]
     assert nodeargs.option_count(s) == 3
     assert nodeargs.has_flag(nodeargs.extra_list(s), "saferpc")
     assert nodeargs.rpc_is_exposed(s)
@@ -108,8 +109,12 @@ def test_appdir_in_launch_parameters_overrides_the_data_folder(isolated_home):
     args = nodeargs.build_args(s)
     assert args.count(f"--appdir={(isolated_home / 'htnd2').resolve()}") == 1 and "--appdir=htnd2" not in args
     assert nodeargs.log_folder(s) == (isolated_home / "htnd2").resolve() / "hoosat-mainnet" / "logs"
-    assert nodeargs.data_dir(settings.Settings(extra_args=r"-b C:\data\node")) == Path(r"C:\data\node")
-    assert nodeargs.data_dir(settings.Settings(extra_args=r'--appdir "C:\my folder\htnd"')) == Path(r"C:\my folder\htnd")
+    if sys.platform == "win32":
+        assert nodeargs.data_dir(settings.Settings(extra_args=r"-b C:\data\node")) == Path(r"C:\data\node")
+        assert nodeargs.data_dir(settings.Settings(extra_args=r'--appdir "C:\my folder\htnd"')) == Path(r"C:\my folder\htnd")
+    else:
+        assert nodeargs.data_dir(settings.Settings(extra_args="-b /data/node")) == Path("/data/node")
+        assert nodeargs.data_dir(settings.Settings(extra_args='--appdir "/my folder/htnd"')) == Path("/my folder/htnd")
     assert nodeargs.appdir_overridden(s) and not nodeargs.appdir_overridden(settings.Settings())
 
 
@@ -119,7 +124,7 @@ def test_quotes_are_removed_and_unclosed_quotes_reported():
 
 
 def test_command_preview():
-    assert nodeargs.command_preview(settings.Settings(extra_args="--saferpc")).startswith("htnd.exe --appdir=")
+    assert nodeargs.command_preview(settings.Settings(extra_args="--saferpc")).startswith(f"htnd{EXE} --appdir=")
     assert nodeargs.command_preview(settings.Settings(extra_args="--saferpc")).endswith("--utxoindex --saferpc")
 
 
@@ -137,7 +142,7 @@ def test_p2p_port_default_and_override():
 
 
 def test_log_folder_includes_network_name(isolated_home):
-    assert nodeargs.log_folder(settings.Settings()) == isolated_home / "htnd" / "hoosat-mainnet" / "logs"
+    assert nodeargs.log_folder(settings.Settings()) == isolated_home / DATA_FOLDER / "hoosat-mainnet" / "logs"
 
 
 def test_port_conflict_from_the_real_message():
@@ -502,13 +507,13 @@ def test_install_returns_the_hashes_of_every_program(isolated_home, tmp_path):
 
     archive = tmp_path / "release.zip"
     with zipfile.ZipFile(archive, "w") as z:
-        z.writestr("HTND-v1/htnd.exe", b"htnd program")
-        z.writestr("HTND-v1/htnctl.exe", b"htnctl program")
-        z.writestr("HTND-v1/htnwallet.exe", b"wallet program")
+        z.writestr(f"HTND-v1/htnd{EXE}", b"htnd program")
+        z.writestr(f"HTND-v1/htnctl{EXE}", b"htnctl program")
+        z.writestr(f"HTND-v1/htnwallet{EXE}", b"wallet program")
     hashes = download.install(archive, paths.managed_bin_dir())
-    assert hashes == {"htnd.exe": hashlib.sha256(b"htnd program").hexdigest(), "htnctl.exe": hashlib.sha256(b"htnctl program").hexdigest(),
-                      "htnwallet.exe": hashlib.sha256(b"wallet program").hexdigest()}
-    assert (paths.managed_bin_dir() / "htnwallet.exe").read_bytes() == b"wallet program"
+    assert hashes == {f"htnd{EXE}": hashlib.sha256(b"htnd program").hexdigest(), f"htnctl{EXE}": hashlib.sha256(b"htnctl program").hexdigest(),
+                      f"htnwallet{EXE}": hashlib.sha256(b"wallet program").hexdigest()}
+    assert (paths.managed_bin_dir() / f"htnwallet{EXE}").read_bytes() == b"wallet program"
 
 
 def test_a_release_is_an_update_only_when_it_is_newer():
@@ -525,12 +530,20 @@ def test_a_release_is_an_update_only_when_it_is_newer():
 def test_the_installed_version_is_read_from_htnd_exe_itself(tmp_path):
     from htnd_gui import version
 
-    fake = tmp_path / "htnd.cmd"  # Stands in for htnd.exe: startup lines first, the version last, as the real one prints.
-    fake.write_text("@echo off\r\necho 2026-12-23 [INF] HSATD: starting\r\necho htnd version 2.19.3-c791c1fb5\r\n", encoding="ascii")
+    def write(*lines: str) -> None:
+        """A script that stands in for htnd: startup lines first, the version last, as the real one prints."""
+        if sys.platform == "win32":
+            fake.write_text("@echo off\r\n" + "".join(f"echo {line}\r\n" for line in lines), encoding="ascii")
+        else:
+            fake.write_text("#!/bin/sh\n" + "".join(f"echo '{line}'\n" for line in lines), encoding="ascii")
+            fake.chmod(0o755)
+
+    fake = tmp_path / ("htnd.cmd" if sys.platform == "win32" else "htnd")
+    write("2026-12-23 [INF] HSATD: starting", "htnd version 2.19.3-c791c1fb5")
     assert version.installed_version(fake) == "v2.19.3"
-    fake.write_text("@echo off\r\necho nothing useful\r\n", encoding="ascii")
+    write("nothing useful")
     assert version.installed_version(fake) == ""
-    assert version.installed_version(tmp_path / "missing.exe") == ""
+    assert version.installed_version(tmp_path / "missing") == ""
 
 
 def test_the_screens_can_be_built_and_their_handlers_exist(isolated_home, monkeypatch):

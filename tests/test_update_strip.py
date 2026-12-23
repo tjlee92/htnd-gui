@@ -11,6 +11,7 @@ import pytest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from htnd_gui import download, node, paths, settings  # noqa: E402
+from htnd_gui.system import EXE_SUFFIX as EXE  # noqa: E402
 from htnd_gui.ui import log_page, main_window, theme  # noqa: E402
 
 
@@ -20,7 +21,7 @@ def window(tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication([])
     theme.apply("amber")
     paths.managed_bin_dir().mkdir(parents=True, exist_ok=True)
-    for name in ("htnd.exe", "htnctl.exe"):
+    for name in (f"htnd{EXE}", f"htnctl{EXE}"):
         (paths.managed_bin_dir() / name).write_bytes(b"x")
     s = settings.Settings(setup_done=True, htnd_version="v2.19.3")
     saved = []
@@ -68,7 +69,7 @@ def test_the_strip_goes_once_the_new_version_is_installed_or_unknown(window):
 
 
 def test_a_missing_htnd_shows_no_strip(window):
-    paths.managed_bin_dir().joinpath("htnd.exe").unlink()
+    paths.managed_bin_dir().joinpath(f"htnd{EXE}").unlink()
     window._release_found(release("v2.20.0"))
     assert window.update_strip.isHidden()
 
@@ -85,7 +86,7 @@ def test_start_waits_until_the_app_is_ready_then_starts(tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication([])
     theme.apply("amber")
     paths.managed_bin_dir().mkdir(parents=True, exist_ok=True)
-    for name in ("htnd.exe", "htnctl.exe"):
+    for name in (f"htnd{EXE}", f"htnctl{EXE}"):
         (paths.managed_bin_dir() / name).write_bytes(b"x")
     monkeypatch.setattr(main_window.download, "latest_release", lambda: release("v2.19.3"))  # Never the real GitHub.
     s = settings.Settings(setup_done=True, htnd_version="v2.19.3", offer_quick_sync=False)
@@ -124,7 +125,7 @@ def test_the_wait_ends_by_itself_and_is_skipped_for_a_first_run(tmp_path, monkey
     w._quitting = True
     w.tray.hide()
     paths.managed_bin_dir().mkdir(parents=True, exist_ok=True)
-    for name in ("htnd.exe", "htnctl.exe"):
+    for name in (f"htnd{EXE}", f"htnctl{EXE}"):
         (paths.managed_bin_dir() / name).write_bytes(b"x")
     s2 = settings.Settings(setup_done=True)
     w2 = main_window.MainWindow(s2, node.NodeManager(lambda: s2), lambda: None, update_checks=True)

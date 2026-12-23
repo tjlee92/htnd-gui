@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from htnd_gui import download, node, nodeargs, paths, version
+from htnd_gui import download, node, nodeargs, paths, system, version
 from htnd_gui.background import run_in_background
 from htnd_gui.download_job import DownloadJob
 from htnd_gui.settings import Settings
@@ -274,7 +274,7 @@ class SettingsPage(QScrollArea):
     def _show_htnd(self) -> None:
         """Show the folder at once, then look in the background at what is in it."""
         s = self.settings
-        self.htnd_path.setText((str(s.htnd_exe().parent).rstrip("\\") + "\\").replace("\\", "\\\u200b"))  # May wrap after any folder.
+        self.htnd_path.setText(system.folder_text(s.htnd_exe().parent))  # May wrap after any folder.
         self.install_button.hide()
         self.check_button.show()
         self._status(self.htnd_line1, "", theme.FG)
@@ -288,7 +288,7 @@ class SettingsPage(QScrollArea):
     def _look(s: Settings) -> tuple[list[str], str]:
         """Which of htnd.exe and htnctl.exe are missing, and the version htnd.exe reports. Runs off the main thread."""
         missing = [path.name for path in (s.htnd_exe(), s.htnctl_exe()) if not path.is_file()]
-        return missing, ("" if "htnd.exe" in missing else version.installed_version(s.htnd_exe()))
+        return missing, ("" if system.HTND in missing else version.installed_version(s.htnd_exe()))
 
     def _look_ready(self, check_id: int, found: tuple[list[str], str]) -> None:
         if check_id != self._htnd_check_id or self.job is not None:
@@ -299,7 +299,7 @@ class SettingsPage(QScrollArea):
             s.htnd_version = reported  # What the file says is what counts, whoever put it there.
             self.on_save()
         self.htnd_changed.emit()
-        installed = s.htnd_version if "htnd.exe" not in missing else ""
+        installed = s.htnd_version if system.HTND not in missing else ""
         if len(missing) == 2:
             self._status(self.htnd_line1, "Not installed", theme.WARN)
             self.install_button.setText("Download htnd")

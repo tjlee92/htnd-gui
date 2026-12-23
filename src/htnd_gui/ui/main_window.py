@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from htnd_gui import download, node, nodeargs, sysstats, version
+from htnd_gui import download, node, nodeargs, sysstats, system, version
 from htnd_gui.background import run_in_background
 from htnd_gui.diskwatch import DataWatch, DriveWatch
 from htnd_gui.settings import Settings
@@ -431,13 +431,13 @@ class MainWindow(QWidget):
         if owner is None:
             if refusal.ending_failed:
                 text = (
-                    f"{refusal.reason.rstrip('.')}. Close the node where it was started, or end htnd.exe in Task Manager."
+                    f"{refusal.reason.rstrip('.')}. Close the node where it was started, or {system.END_HINT}."
                 )
                 title = "The process could not be ended"
             else:
                 text = (
                     f"HTND-gui did not start this node, and {refusal.reason}. It cannot be stopped from here. "
-                    "Close it where it was started, or end htnd.exe in Task Manager."
+                    f"Close it where it was started, or {system.END_HINT}."
                 )
                 title = "This node could not be stopped"
             ask(self, title, text, [("ok", "OK", "primary")])

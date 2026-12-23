@@ -5,7 +5,7 @@ import os
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
-from htnd_gui import paths
+from htnd_gui import paths, system
 
 
 CLOSE_ACTIONS = ("ask", "tray", "exit")
@@ -18,7 +18,7 @@ class Settings:
     start_on_launch: bool = False  # Opening the app does not start the node unless the user asks for that.
     auto_restart: bool = True
     extra_args: str = ""
-    htnd_version: str = ""  # What htnd.exe in the app's folder reports, as a release tag ("v2.19.3"); see version.py.
+    htnd_version: str = ""  # What htnd in the app's folder reports, as a release tag ("v2.19.3"); see version.py.
     window_width: int = 0  # The size the window had when the user last resized it; 0 means the default size.
     window_height: int = 0
     update_dismissed: str = ""  # The release whose "update available" strip the user dismissed; a newer one shows it again.
@@ -35,11 +35,11 @@ class Settings:
 
     def htnd_exe(self) -> Path:
         """The htnd.exe beside the app. Whatever is there is run, whoever put it there."""
-        return paths.managed_bin_dir() / "htnd.exe"
+        return paths.managed_bin_dir() / system.HTND
 
     def htnctl_exe(self) -> Path:
         """htnctl is expected beside htnd, as it is in the official download."""
-        return self.htnd_exe().with_name("htnctl.exe")
+        return self.htnd_exe().with_name(system.HTNCTL)
 
 
 def load(file: Path | None = None) -> Settings:

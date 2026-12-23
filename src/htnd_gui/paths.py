@@ -12,6 +12,8 @@ import os
 import sys
 from pathlib import Path
 
+from htnd_gui import system
+
 SETTINGS_NAME = "htnd-gui.json"
 
 
@@ -28,7 +30,7 @@ def home() -> Path:
 
 def default_data_dir() -> Path:
     """htnd's --appdir. htnd adds the network's name itself, giving <this>\\hoosat-mainnet\\..."""
-    return home() / "htnd"
+    return home() / system.DATA_FOLDER
 
 
 def managed_bin_dir() -> Path:

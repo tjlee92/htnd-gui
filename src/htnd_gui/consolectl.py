@@ -13,6 +13,8 @@ import sys
 import time
 from pathlib import Path
 
+from htnd_gui import system
+
 _SRC = Path(__file__).resolve().parents[1]
 CTRL_BREAK_EVENT = 1
 
@@ -34,15 +36,15 @@ def _send(pid: int) -> bool:
 
 def send_ctrl_c(pid: int) -> bool:
     """True if the interrupt was sent. Whether the node then stops is for the caller to watch."""
-    if sys.platform != "win32":
-        return False
+    if not system.IS_WINDOWS:
+        return system.interrupt(pid)
     if getattr(sys, "frozen", False):
         return _send(pid)  # The built app has no console of its own, so it can borrow the node's.
     # Run from source, the app usually has a console, which would stop it from borrowing the node's. A short
     # helper process has none.
     code = f"import sys; sys.path.insert(0, {str(_SRC)!r}); from htnd_gui.consolectl import _send; sys.exit(0 if _send({pid}) else 1)"
     try:
-        done = subprocess.run([sys.executable, "-c", code], creationflags=subprocess.CREATE_NO_WINDOW, timeout=10, check=False)
+        done = subprocess.run([sys.executable, "-c", code], creationflags=system.HIDDEN, timeout=10, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return False
     return done.returncode == 0

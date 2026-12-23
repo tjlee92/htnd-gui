@@ -3,7 +3,6 @@
 import os
 import re
 import subprocess
-import sys
 import time
 from collections import deque
 from collections.abc import Callable
@@ -11,7 +10,7 @@ from dataclasses import dataclass, field
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, QTimer, Signal
 
-from htnd_gui import consolectl, ctl, logparse, nodeargs, portowner
+from htnd_gui import consolectl, ctl, logparse, nodeargs, portowner, system
 from htnd_gui.background import run_in_background
 from htnd_gui.restart import RestartPolicy
 from htnd_gui.settings import Settings
@@ -25,9 +24,6 @@ FAILED = "failed"
 EXTERNAL = "external"  # A node the app did not start answers on the RPC port.
 COPYING = "copying"  # No node: Quick sync is looking, asking or fetching the node data.
 
-# htnd gets a console of its own, hidden from the start, and a process group of its own. That lets the app send
-# it an interrupt when the RPC stop request is refused (--saferpc), which it cannot do to a program without one.
-_NODE_FLAGS = (subprocess.CREATE_NEW_CONSOLE | subprocess.CREATE_NEW_PROCESS_GROUP) if sys.platform == "win32" else 0
 POLL_MS = 3000
 # How long a clean stop may take. After this the process is ended at once, which for the database is the same as
 # a crash: it recovers from its write-ahead log on the next start, which can then take longer. The user chose
@@ -177,10 +173,10 @@ class NodeManager(QObject):
         if by_user:
             self.policy.user_started()
         settings = self.settings()
-        missing = [name for name, path in (("htnd.exe", settings.htnd_exe()), ("htnctl.exe", settings.htnctl_exe())) if not path.is_file()]
+        missing = [name for name, path in ((system.HTND, settings.htnd_exe()), (system.HTNCTL, settings.htnctl_exe())) if not path.is_file()]
         if missing:
             title = f"{' and '.join(missing)} {'was' if len(missing) == 1 else 'were'} not found."
-            self._fail(Failure("missing_htnd", title, f"HTND-gui looked in {settings.htnd_exe().parent}. htnd.exe and htnctl.exe must be in the same folder."))
+            self._fail(Failure("missing_htnd", title, f"HTND-gui looked in {settings.htnd_exe().parent}. {system.HTND} and {system.HTNCTL} must be in the same folder."))
             return
         self._set(STARTING)  # Held while the port is checked, so a second click does nothing.
         server, htnctl = self.rpc(), settings.htnctl_exe()
@@ -274,9 +270,6 @@ class NodeManager(QObject):
             self._fail(Failure("data_folder", "The data folder cannot be used.", f"{folder}: {error.strerror}"))
             return
         try:
-            hidden = subprocess.STARTUPINFO()
-            hidden.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-            hidden.wShowWindow = 0  # SW_HIDE
             arguments = nodeargs.build_args(settings)
             # A --reset-db in the launch parameters is the user's to run, but the app never repeats it by itself,
             # and never lets it delete a copy that was just downloaded.
@@ -293,8 +286,7 @@ class NodeManager(QObject):
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                creationflags=_NODE_FLAGS,
-                startupinfo=hidden,
+                **system.spawn_options(),
                 cwd=settings.htnd_exe().parent,
                 env={**os.environ, **nodeargs.memory_env(settings)},
             )

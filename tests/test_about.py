@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QApplication, QPushButton  # noqa: E402
 
 import htnd_gui  # noqa: E402
 from htnd_gui import paths, settings  # noqa: E402
+from htnd_gui.system import EXE_SUFFIX as EXE  # noqa: E402
 from htnd_gui.ui import about_page  # noqa: E402
 
 
@@ -21,7 +22,7 @@ def test_the_version_line_says_which_htnd_runs(monkeypatch, tmp_path):
     s.htnd_version = "v2.19.3"
     assert "not installed" in about_page.version_line(s)  # The record alone is not enough: the file must be there.
     paths.managed_bin_dir().mkdir(parents=True, exist_ok=True)
-    (paths.managed_bin_dir() / "htnd.exe").write_bytes(b"x")
+    (paths.managed_bin_dir() / f"htnd{EXE}").write_bytes(b"x")
     assert about_page.version_line(s).endswith("htnd v2.19.3 installed")
 
 

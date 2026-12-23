@@ -45,7 +45,7 @@ class LaunchDialog(QDialog):
         heading.setStyleSheet("font-size: 19px; font-weight: 600;")
         column.addWidget(heading)
         column.addSpacing(8)
-        column.addWidget(label("Extra options for htnd, written as you would type them after htnd.exe. Leave this empty to use the defaults.", "muted", wrap=True))
+        column.addWidget(label("Extra options for htnd, written as you would type them after htnd. Leave this empty to use the defaults.", "muted", wrap=True))
 
         column.addSpacing(14)
         column.addWidget(label("Always added by HTND-gui", "note"))

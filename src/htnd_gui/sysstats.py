@@ -57,11 +57,24 @@ def _nearest_existing(path: Path) -> Path:
     return path
 
 
+def _mount_point(where: Path) -> str:
+    """Linux: the place the folder's disk is attached to, such as "/" or "/home"."""
+    resolved = where.resolve()
+    try:
+        mounts = [Path(part.mountpoint) for part in psutil.disk_partitions(all=False)]
+    except (psutil.Error, OSError):
+        return "/"
+    inside = [mount for mount in mounts if mount == resolved or mount in resolved.parents]
+    return str(max(inside, key=lambda mount: len(mount.parts))) if inside else "/"
+
+
 def drive_space(folder: Path) -> tuple[str, int, int]:
     """The drive that holds a folder (which need not exist yet): its label such as "D:", its free bytes and its total bytes."""
     where = _nearest_existing(folder)
     usage = shutil.disk_usage(where)
-    return where.anchor.rstrip("\\/") or str(where), usage.free, usage.total
+    if where.anchor.rstrip("\\/"):
+        return where.anchor.rstrip("\\/"), usage.free, usage.total  # Windows: "D:".
+    return _mount_point(where), usage.free, usage.total
 
 
 class Sampler:

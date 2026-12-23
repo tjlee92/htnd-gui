@@ -6,6 +6,7 @@ import json
 import os
 import tarfile
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from htnd_gui import quicksync
@@ -73,7 +74,7 @@ class Server:
             def do_GET(self) -> None:
                 if self.path == "/metadata.json":
                     body = {
-                        "created": "2026-12-20T12:26:20Z",
+                        "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 86400)),  # Made yesterday: older than "3 days old" data is not.
                         "size_bytes": len(owner.described),
                         "sha256": owner.sha or hashlib.sha256(owner.described).hexdigest(),
                     }

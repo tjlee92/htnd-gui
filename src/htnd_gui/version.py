@@ -1,16 +1,17 @@
 """Which htnd version is in the folder, and whether a release is newer.
 
-The version is asked of htnd.exe itself (`htnd.exe --version`, a local call that prints the version and exits), so it is right
+The version is asked of htnd itself (`htnd --version`, a local call that prints the version and exits), so it is right
 for programs the app did not install. It is given a throw-away `--appdir`, so nothing of the node's data is touched.
 """
 
 import re
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
-_HIDDEN = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+from htnd_gui import system
+
+_HIDDEN = system.HIDDEN
 _REPORTED = re.compile(r"htnd version v?(\d+(?:\.\d+)*)", re.IGNORECASE)
 
 

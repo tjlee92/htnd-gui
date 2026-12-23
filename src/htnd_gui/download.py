@@ -14,9 +14,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from htnd_gui import system
+
 LATEST = "https://api.github.com/repos/HoosatNetwork/HTND/releases/latest"
 AGENT = "HTND-gui"  # Says nothing about who is running it.
-WANTED = ("htnd.exe", "htnctl.exe")  # The node cannot run without these; the zip holds more, which are installed too.
+WANTED = (system.HTND, system.HTNCTL)  # The node cannot run without these; the zip holds more, which are installed too.
 PROTECTED_PREFIX = "htnd-gui"  # Files of this app (the exe, the settings) are never overwritten by the zip.
 CHUNK = 256 * 1024
 
@@ -45,10 +47,11 @@ def _open(url: str, timeout: int = 30):
 
 
 def pick_asset(release: dict) -> Release:
-    """The Windows download among a release's files."""
-    for asset in release.get("assets", []):
+    """This system's download among a release's files: Windows amd64, Linux amd64 or Linux aarch64."""
+    markers = system.release_markers()
+    for asset in release.get("assets", []) if markers[1] else []:
         name = str(asset.get("name", ""))
-        if name.lower().endswith(".zip") and "windows" in name.lower() and "amd64" in name.lower():
+        if name.lower().endswith(".zip") and all(marker in name.lower() for marker in markers):
             digest = str(asset.get("digest") or "")
             if not digest.startswith("sha256:"):
                 raise DownloadError("GitHub did not publish a checksum for this download, so it was not used.")
@@ -59,7 +62,7 @@ def pick_asset(release: dict) -> Release:
                 size=int(asset.get("size") or 0),
                 sha256=digest.split(":", 1)[1].lower(),
             )
-    raise DownloadError("The latest release has no Windows download.")
+    raise DownloadError(f"The latest release has no download for {system.release_label()}.")
 
 
 def latest_release() -> Release:
@@ -122,7 +125,7 @@ def _entries(archive: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
 def install(zip_file: Path, bin_dir: Path) -> dict[str, str]:
     """Take every file out of the zip, wherever it sits inside it, into one folder under its lower-case name.
 
-    htnd.exe and htnctl.exe must be there. Returns the SHA-256 of each file as written. Everything is written under
+    htnd and htnctl must be there. Returns the SHA-256 of each file as written. Everything is written under
     a temporary name first and moved into place only when all of it is written, so a download that cannot be read
     to the end changes nothing. A program that is running cannot be replaced; that stops the install with its name."""
     bin_dir.mkdir(parents=True, exist_ok=True)
@@ -135,7 +138,7 @@ def install(zip_file: Path, bin_dir: Path) -> dict[str, str]:
                 final = bin_dir / name
                 if final.is_file():
                     try:
-                        final.open("r+b").close()  # Windows refuses this for a program that is running.
+                        final.open("r+b").close()  # Windows and Linux refuse this for a program that is running.
                     except OSError:
                         raise DownloadError(f"{name} is in use, so nothing was installed. Close the program that is running it and try again.") from None
             for name, entry in sorted(found.items()):
@@ -147,6 +150,7 @@ def install(zip_file: Path, bin_dir: Path) -> dict[str, str]:
                         out.write(chunk)
                         digest.update(chunk)
                 hashes[name] = digest.hexdigest()
+                system.make_runnable(temporary)
             for temporary, final in staged:
                 try:
                     os.replace(temporary, final)

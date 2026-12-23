@@ -10,11 +10,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import pytest
 
-from htnd_gui import download
+from htnd_gui import download, system
+from htnd_gui.system import EXE_SUFFIX as EXE  # noqa: E402
 from htnd_gui.download import DownloadError, Release
 
 
-def make_zip(names=("HTND-v2.19.3/htnd.exe", "HTND-v2.19.3/htnctl.exe", "HTND-v2.19.3/genkeypair.exe")) -> bytes:
+def make_zip(names=(f"HTND-v2.19.3/htnd{EXE}", f"HTND-v2.19.3/htnctl{EXE}", f"HTND-v2.19.3/genkeypair{EXE}")) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         for name in names:
@@ -71,18 +72,18 @@ def test_cancel_leaves_nothing(server, tmp_path):
 
 def test_install_takes_every_program_in_the_zip(tmp_path):
     archive = tmp_path / "a.zip"
-    archive.write_bytes(make_zip(("HTND-v2.19.3/HTND.exe", "HTND-v2.19.3/htnctl.exe", "HTND-v2.19.3/htnwallet.exe", "readme.txt")))
+    archive.write_bytes(make_zip((f"HTND-v2.19.3/HTND{EXE}", f"HTND-v2.19.3/htnctl{EXE}", f"HTND-v2.19.3/htnwallet{EXE}", "readme.txt")))
     hashes = download.install(archive, tmp_path / "bin")
-    assert sorted(p.name for p in (tmp_path / "bin").iterdir()) == ["htnctl.exe", "htnd.exe", "htnwallet.exe", "readme.txt"]
-    assert sorted(hashes) == ["htnctl.exe", "htnd.exe", "htnwallet.exe", "readme.txt"]
+    assert sorted(p.name for p in (tmp_path / "bin").iterdir()) == [f"htnctl{EXE}", f"htnd{EXE}", f"htnwallet{EXE}", "readme.txt"]
+    assert sorted(hashes) == [f"htnctl{EXE}", f"htnd{EXE}", f"htnwallet{EXE}", "readme.txt"]
 
 
 def test_install_refuses_a_zip_that_would_overwrite_the_app_or_repeats_a_name(tmp_path):
     archive = tmp_path / "a.zip"
-    archive.write_bytes(make_zip(("htnd.exe", "htnctl.exe", "HTND-gui.exe")))
+    archive.write_bytes(make_zip((f"htnd{EXE}", f"htnctl{EXE}", "HTND-gui.exe")))
     with pytest.raises(DownloadError, match="cannot be installed"):
         download.install(archive, tmp_path / "bin")
-    archive.write_bytes(make_zip(("a/htnd.exe", "b/htnd.exe", "htnctl.exe")))
+    archive.write_bytes(make_zip((f"a/htnd{EXE}", f"b/htnd{EXE}", f"htnctl{EXE}")))
     with pytest.raises(DownloadError, match="more than once"):
         download.install(archive, tmp_path / "bin2")
     assert not (tmp_path / "bin").exists() or not any((tmp_path / "bin").iterdir())
@@ -90,11 +91,11 @@ def test_install_refuses_a_zip_that_would_overwrite_the_app_or_repeats_a_name(tm
 
 def test_install_finds_upper_case_names_and_rejects_missing(tmp_path):
     archive = tmp_path / "a.zip"
-    archive.write_bytes(make_zip(("HTND.exe", "HTNCTL.EXE")))
+    archive.write_bytes(make_zip((f"HTND{EXE}", f"HTNCTL{EXE}")))
     download.install(archive, tmp_path / "bin")
-    assert (tmp_path / "bin" / "htnd.exe").is_file()
-    archive.write_bytes(make_zip(("htnd.exe",)))
-    with pytest.raises(DownloadError, match="htnctl.exe"):
+    assert (tmp_path / "bin" / f"htnd{EXE}").is_file()
+    archive.write_bytes(make_zip((f"htnd{EXE}",)))
+    with pytest.raises(DownloadError, match=f"htnctl{EXE}"):
         download.install(archive, tmp_path / "bin2")
 
 
@@ -104,16 +105,34 @@ def test_install_rejects_a_non_zip(tmp_path):
         download.install(tmp_path / "a.zip", tmp_path / "bin")
 
 
-def test_pick_asset():
-    data = {"tag_name": "v2.19.3", "assets": [
-        {"name": "HTND-v2.19.3-linux-amd64.tar.gz", "digest": "sha256:aa"},
-        {"name": "HTND-v2.19.3-windows-amd64.zip", "digest": "sha256:ABCD", "size": 5, "browser_download_url": "https://x/y.zip"}]}
-    picked = download.pick_asset(data)
-    assert (picked.tag, picked.name, picked.sha256, picked.size) == ("v2.19.3", "HTND-v2.19.3-windows-amd64.zip", "abcd", 5)
+ALL_FILES = [
+    {"name": "HTND-v2.19.3-linux-aarch64.zip", "digest": "sha256:AA", "size": 3, "browser_download_url": "https://x/arm.zip"},
+    {"name": "HTND-v2.19.3-linux-amd64.zip", "digest": "sha256:BB", "size": 4, "browser_download_url": "https://x/linux.zip"},
+    {"name": "HTND-v2.19.3-windows-amd64.zip", "digest": "sha256:ABCD", "size": 5, "browser_download_url": "https://x/y.zip"},
+    {"name": "HTND-v2.19.3-linux-amd64.tar.gz", "digest": "sha256:CC"}]
+
+
+@pytest.mark.parametrize("system_name, machine, expected", [
+    ("windows", "AMD64", "HTND-v2.19.3-windows-amd64.zip"),
+    ("linux", "x86_64", "HTND-v2.19.3-linux-amd64.zip"),
+    ("linux", "aarch64", "HTND-v2.19.3-linux-aarch64.zip"),
+    ("linux", "arm64", "HTND-v2.19.3-linux-aarch64.zip")])
+def test_pick_asset_takes_this_systems_file(monkeypatch, system_name, machine, expected):
+    monkeypatch.setattr(system, "IS_WINDOWS", system_name == "windows")
+    monkeypatch.setattr(system.platform, "machine", lambda: machine)
+    picked = download.pick_asset({"tag_name": "v2.19.3", "assets": ALL_FILES})
+    assert (picked.tag, picked.name) == ("v2.19.3", expected)
     with pytest.raises(DownloadError, match="checksum"):
-        download.pick_asset({"assets": [{"name": "a-windows-amd64.zip"}]})
-    with pytest.raises(DownloadError, match="no Windows"):
+        download.pick_asset({"assets": [{"name": expected}]})
+    with pytest.raises(DownloadError, match="no download for"):
         download.pick_asset({"assets": []})
+
+
+def test_pick_asset_has_no_file_for_a_processor_without_a_release(monkeypatch):
+    monkeypatch.setattr(system, "IS_WINDOWS", False)
+    monkeypatch.setattr(system.platform, "machine", lambda: "riscv64")
+    with pytest.raises(DownloadError, match="no download for"):
+        download.pick_asset({"assets": ALL_FILES})
 
 
 def test_install_changes_nothing_if_one_program_cannot_be_replaced(tmp_path):
@@ -122,15 +141,15 @@ def test_install_changes_nothing_if_one_program_cannot_be_replaced(tmp_path):
 
     folder = tmp_path / "bin"
     folder.mkdir()
-    (folder / "htnd.exe").write_bytes(b"old htnd")
-    (folder / "genkeypair.exe").write_bytes(b"locked")
-    os.chmod(folder / "genkeypair.exe", stat.S_IREAD)  # Stands in for a program that is running.
+    (folder / f"htnd{EXE}").write_bytes(b"old htnd")
+    (folder / f"genkeypair{EXE}").write_bytes(b"locked")
+    os.chmod(folder / f"genkeypair{EXE}", stat.S_IREAD)  # Stands in for a program that is running.
     archive = tmp_path / "a.zip"
     archive.write_bytes(make_zip())
     try:
-        with pytest.raises(DownloadError, match="genkeypair.exe is in use"):
+        with pytest.raises(DownloadError, match=f"genkeypair{EXE} is in use"):
             download.install(archive, folder)
     finally:
-        os.chmod(folder / "genkeypair.exe", stat.S_IWRITE | stat.S_IREAD)
-    assert (folder / "htnd.exe").read_bytes() == b"old htnd"
-    assert sorted(p.name for p in folder.iterdir()) == ["genkeypair.exe", "htnd.exe"]
+        os.chmod(folder / f"genkeypair{EXE}", stat.S_IWRITE | stat.S_IREAD)
+    assert (folder / f"htnd{EXE}").read_bytes() == b"old htnd"
+    assert sorted(p.name for p in folder.iterdir()) == [f"genkeypair{EXE}", f"htnd{EXE}"]

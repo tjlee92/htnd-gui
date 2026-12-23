@@ -23,11 +23,12 @@ work = Path(sys.argv[2])
 os.environ["HTND_GUI_HOME"] = str(work / "home")  # The app only runs the htnd it installed itself: put a copy there.
 
 from htnd_gui import node, paths
+from htnd_gui.system import EXE_SUFFIX as EXE  # noqa: E402
 from htnd_gui.restart import RestartPolicy
 from htnd_gui.settings import Settings
 
 paths.managed_bin_dir().mkdir(parents=True, exist_ok=True)
-for _name in ("htnd.exe", "htnctl.exe"):
+for _name in (f"htnd{EXE}", f"htnctl{EXE}"):
     shutil.copy2(bin_dir / _name, paths.managed_bin_dir() / _name)
 EXTRA = "--nodnsseed --listen=127.0.0.1:52421 --rpclisten=127.0.0.1:52420"
 
@@ -136,7 +137,7 @@ print("      last lines:", *failure.lines[-3:], sep="\n        ")
 free_ports()
 settings = make("data-e")
 outside = subprocess.Popen(
-    [str(bin_dir / "htnd.exe"), f"--appdir={settings.data_dir}", "--devnet", "--utxoindex", *EXTRA.split()],
+    [str(bin_dir / f"htnd{EXE}"), f"--appdir={settings.data_dir}", "--devnet", "--utxoindex", *EXTRA.split()],
     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW,
 )
 try:
@@ -193,7 +194,7 @@ manager.last_failure = None
 settings = make("data-h")
 settings.extra_args = EXTRA + " --saferpc"
 outside = subprocess.Popen(
-    [str(bin_dir / "htnd.exe"), f"--appdir={settings.data_dir}", "--devnet", "--utxoindex", *settings.extra_args.split()],
+    [str(bin_dir / f"htnd{EXE}"), f"--appdir={settings.data_dir}", "--devnet", "--utxoindex", *settings.extra_args.split()],
     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW,
 )
 refusals = []

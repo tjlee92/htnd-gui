@@ -7,7 +7,7 @@ import re
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget
 
-from htnd_gui import logparse, node, nodeargs
+from htnd_gui import logparse, node, nodeargs, system
 from htnd_gui.ui import theme
 from htnd_gui.ui.widgets import button, label
 
@@ -156,4 +156,4 @@ class LogPage(QWidget):
     def open_log_folder(self) -> None:
         folder = nodeargs.log_folder(self.manager.settings())
         folder.mkdir(parents=True, exist_ok=True)
-        os.startfile(folder)  # Opens it in Explorer. This app is for Windows.
+        system.open_folder(folder)

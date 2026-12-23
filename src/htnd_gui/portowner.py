@@ -46,7 +46,7 @@ def end(owner: Owner, port: int) -> str:
     except psutil.NoSuchProcess:
         return ""
     except psutil.AccessDenied:
-        return "Windows did not allow HTND-gui to end it. It may belong to another user or run as administrator."
+        return "The system did not allow HTND-gui to end it. It may belong to another user or run as administrator."
     except psutil.Error as error:
         return f"It could not be ended: {error}"
     return ""

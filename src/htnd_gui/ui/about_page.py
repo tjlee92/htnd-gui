@@ -19,7 +19,7 @@ EXPLORER_NZ_URL = "https://explorer-nz.hoosat.network/"
 HOOSATWORLD_URL = "https://hoosatworld.net/"
 NODE_MANAGER_URL = "https://hoosatworld.net/#run-node"
 
-BLURB = "A Windows application for running a Hoosat node without the command line. It downloads htnd from the official Hoosat releases and runs it unchanged."
+BLURB = "An application for running a Hoosat node without the command line. It downloads htnd from the official Hoosat releases and runs it unchanged."
 PRIVACY = (
     "HTND-gui has no account, no servers of its own and no tracking. It contacts GitHub every hour to check for a newer htnd, and to download it, "
     "and quicksync.hoosatworld.net to offer Quick sync (the Offer Quick sync setting turns this off)."

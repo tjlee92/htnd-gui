@@ -1,6 +1,6 @@
 """Turns the settings into htnd's command line, and works out where its RPC and logs are.
 
-The user's launch parameters are written as they would be after htnd.exe on a command line. The app always
+The user's launch parameters are written as they would be after htnd on a command line. The app always
 adds --appdir, the network flag and --utxoindex itself. If the user gives --appdir too, theirs is used.
 """
 
@@ -9,7 +9,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from htnd_gui import paths
+from htnd_gui import paths, system
 from htnd_gui.settings import Settings
 
 
@@ -156,7 +156,7 @@ def without_reset_db(arguments: list[str]) -> list[str]:
 
 def command_preview(settings: Settings) -> str:
     """The command as it would be typed, for the launch parameters dialog."""
-    return "htnd.exe " + subprocess.list2cmdline(build_args(settings))
+    return system.HTND + " " + subprocess.list2cmdline(build_args(settings))
 
 
 def memory_env(settings: Settings) -> dict[str, str]:

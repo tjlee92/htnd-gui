@@ -1,4 +1,4 @@
-"""Writes packaging/htnd-gui.ico from the icon the app draws in code. Run by build.ps1."""
+"""Writes packaging/htnd-gui.ico (Windows) and htnd-gui.png (Linux menu entry) from the icon the app draws in code. Run by the build scripts."""
 
 import struct
 import sys
@@ -30,4 +30,5 @@ for size, png in images:
     entries += struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(png), offset + len(body))
     body += png
 (Path(__file__).parent / "htnd-gui.ico").write_bytes(header + entries + body)
-print("wrote htnd-gui.ico")
+make_icon().pixmap(256, 256).save(str(Path(__file__).parent / "htnd-gui.png"), "PNG")
+print("wrote htnd-gui.ico and htnd-gui.png")

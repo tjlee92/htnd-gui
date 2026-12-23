@@ -9,7 +9,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QWidget
 
-from htnd_gui import ctl, node, nodeargs, quicksync, sysstats
+from htnd_gui import ctl, node, nodeargs, quicksync, sysstats, system
 from htnd_gui.background import run_in_background
 from htnd_gui.quicksync_job import QuickSyncJob
 from htnd_gui.settings import Settings
@@ -130,7 +130,7 @@ class StartFlow(QObject):
 
         def problem() -> str:
             if not htnd.is_file() or not htnctl.is_file():
-                return "htnd.exe and htnctl.exe were not found."
+                return f"{system.HTND} and {system.HTNCTL} were not found."
             try:
                 ctl.call(htnctl, server, "GetInfo", timeout=2)
             except ctl.CtlError:

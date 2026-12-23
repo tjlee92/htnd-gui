@@ -1,7 +1,8 @@
-# PyInstaller recipe for HTND-gui.exe. It leaves out the parts of Qt this app doesn't use, which makes the
+# PyInstaller recipe for HTND-gui.exe (Windows) and HTND-gui (Linux). It leaves out the parts of Qt this app doesn't use, which makes the
 # file much smaller. Adapted from guiwallet's recipe. If a future screen needs one of them (images or
 # charts, for example), take it off these lists.
 
+import sys
 from pathlib import Path
 
 ROOT = Path(SPECPATH).parent
@@ -10,11 +11,15 @@ UNUSED_MODULES = ["PySide6.QtNetwork", "PySide6.QtSvg", "tkinter", "unittest", "
 
 # Matched against each bundled file's path, in lower case.
 UNUSED_FILES = (
-    "opengl32sw", "qt6network", "qt6svg", "qt6pdf", "qt6opengl", "qt6qml", "qt6quick", "qt6virtualkeyboard",
+    "opengl32sw", "qt6network", "qt6pdf", "qt6opengl", "qt6qml", "qt6quick", "qt6virtualkeyboard",
     "libcrypto-3-x64", "libssl-3-x64",  # Qt's copies for its networking. Python's HTTPS has its own.
     "/imageformats/", "/iconengines/", "/translations/", "/tls/", "/networkinformation/", "/generic/",
-    "qdirect2d", "qminimal", "/platforminputcontexts/", "qoffscreen",
+    "qdirect2d", "qminimal",
 )
+if sys.platform == "win32":
+    # Linux keeps these: input methods (accents, other alphabets), the screen-less mode its tests use, and
+    # Qt's SVG library, which the plugin that draws title bars on GNOME's Wayland desktop can't load without.
+    UNUSED_FILES += ("/platforminputcontexts/", "qoffscreen", "qt6svg")
 
 
 def wanted(entry):
@@ -30,6 +35,6 @@ exe = EXE(
     pyz, a.scripts, a.binaries, a.datas,
     name="HTND-gui",
     console=False,
-    icon=str(ROOT / "packaging" / "htnd-gui.ico"),
+    icon=str(ROOT / "packaging" / "htnd-gui.ico") if sys.platform == "win32" else None,
     upx=False,  # UPX shrinks files further but makes antivirus false alarms more likely.
 )

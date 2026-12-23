@@ -6,11 +6,12 @@ numbers are strings, so every number is converted here.
 
 import json
 import subprocess
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-_HIDDEN = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+from htnd_gui import system
+
+_HIDDEN = system.HIDDEN
 
 
 class CtlError(Exception):
@@ -33,7 +34,7 @@ def _run(htnctl: Path, server: str, tail: list[str], timeout: int) -> subprocess
             check=False,
         )
     except FileNotFoundError:
-        raise CtlError("htnctl.exe was not found next to htnd.exe.") from None
+        raise CtlError(f"{system.HTNCTL} was not found next to {system.HTND}.") from None
     except subprocess.TimeoutExpired:
         raise CtlError("The node did not answer in time.") from None
     except OSError as error:

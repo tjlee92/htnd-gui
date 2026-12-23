@@ -4,6 +4,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QDoubleValidator
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLineEdit, QVBoxLayout, QWidget
 
+from htnd_gui import system
 from htnd_gui.diskwatch import drive_line
 from htnd_gui.settings import Settings
 from htnd_gui.sysstats import GB, PcStats, suggested_limit_gb
@@ -194,7 +195,7 @@ class PcPanel(QFrame):
             notes.append(self._refused)
         safe_gb = self._suggestion if self._suggestion else total_gb / 2
         if settings.memory_limit_gb > safe_gb + 0.01:
-            notes.append("Above the safe limit for this PC: little room is left for Windows and other programs.")
+            notes.append(f"Above the safe limit for this PC: little room is left for {system.SYSTEM_NAME} and other programs.")
         if limit_gb and stats.node_ram is not None and node_gb > limit_gb:
             notes.append("htnd is using more than this limit. It keeps running, because the limit is a soft limit.")
         if node_active:
