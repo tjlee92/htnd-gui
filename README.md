@@ -25,7 +25,7 @@ The exe is not code-signed, so Windows SmartScreen may warn on first run. Choose
 (the node's data is in `htnd-data`). To add it to your applications menu, run `sh install.sh` (`sh install.sh --remove` undoes it).
 Two builds are made: `amd64` (ordinary PCs and servers: Ubuntu 22.04, Debian 12, Fedora 36 and newer) and `aarch64`
 (ARM, such as a Raspberry Pi with a 64-bit system: Ubuntu 24.04, Debian 13, Fedora 40 and newer; **not** Raspberry Pi OS "Bookworm").
-The aarch64 build has not been tried on real ARM hardware.
+The aarch64 build has only been tested in an emulated ARM machine (its tests pass, it starts, and it offers the ARM htnd release), not on real ARM hardware.
 On a desktop without a system tray (GNOME's default), "Minimize to tray" minimizes the window instead.
 
 It contacts GitHub every hour to check for a newer `htnd`, and to download it. It sends no personal data.
