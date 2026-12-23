@@ -39,3 +39,11 @@ def test_every_button_opens_its_own_https_page(monkeypatch, tmp_path):
     assert opened == [button.toolTip() for button in buttons]
     assert about_page.DISCORD_URL in opened and about_page.HTND_URL in opened and about_page.WALLET_URL in opened
     app.processEvents()
+
+
+def test_the_about_page_names_the_licence(monkeypatch, tmp_path):
+    monkeypatch.setenv("HTND_GUI_HOME", str(tmp_path))
+    QApplication.instance() or QApplication([])
+    page = about_page.AboutPage(settings.Settings())
+    texts = [widget.text() for widget in page.findChildren(type(page.version))]
+    assert about_page.LICENCE in texts and "GNU General Public License" in about_page.LICENCE

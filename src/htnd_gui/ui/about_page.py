@@ -24,6 +24,7 @@ PRIVACY = (
     "HTND-gui has no account, no servers of its own and no tracking. It contacts GitHub every hour to check for a newer htnd, and to download it, "
     "and quicksync.hoosatworld.net to offer Quick sync (the Offer Quick sync setting turns this off)."
 )
+LICENCE = "HTND-gui is free software under the GNU General Public License, version 3."
 
 
 def version_line(settings: Settings) -> str:
@@ -149,6 +150,7 @@ class AboutPage(QScrollArea):
                  _link_button("Website", NODE_MANAGER_URL)),
         ]))
         page.addWidget(label(PRIVACY, "note", wrap=True))
+        page.addWidget(label(LICENCE, "note", wrap=True))
         page.addStretch()
         self.refresh()
 

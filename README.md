@@ -45,4 +45,4 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## Licence
 
-Not yet chosen.
+GNU General Public License v3.0. See [LICENSE](LICENSE). The licences of the software it includes are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
