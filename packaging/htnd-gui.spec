@@ -1,0 +1,35 @@
+# PyInstaller recipe for HTND-gui.exe. It leaves out the parts of Qt this app doesn't use, which makes the
+# file much smaller. Adapted from guiwallet's recipe. If a future screen needs one of them (images or
+# charts, for example), take it off these lists.
+
+from pathlib import Path
+
+ROOT = Path(SPECPATH).parent
+
+UNUSED_MODULES = ["PySide6.QtNetwork", "PySide6.QtSvg", "tkinter", "unittest", "pydoc"]
+
+# Matched against each bundled file's path, in lower case.
+UNUSED_FILES = (
+    "opengl32sw", "qt6network", "qt6svg", "qt6pdf", "qt6opengl", "qt6qml", "qt6quick", "qt6virtualkeyboard",
+    "libcrypto-3-x64", "libssl-3-x64",  # Qt's copies for its networking. Python's HTTPS has its own.
+    "/imageformats/", "/iconengines/", "/translations/", "/tls/", "/networkinformation/", "/generic/",
+    "qdirect2d", "qminimal", "/platforminputcontexts/", "qoffscreen",
+)
+
+
+def wanted(entry):
+    path = entry[0].replace("\\", "/").lower()
+    return not any(name in path for name in UNUSED_FILES)
+
+
+a = Analysis([str(ROOT / "packaging" / "entry.py")], pathex=[str(ROOT / "src")], excludes=UNUSED_MODULES)
+a.binaries = [entry for entry in a.binaries if wanted(entry)]
+a.datas = [entry for entry in a.datas if wanted(entry)]
+pyz = PYZ(a.pure)
+exe = EXE(
+    pyz, a.scripts, a.binaries, a.datas,
+    name="HTND-gui",
+    console=False,
+    icon=str(ROOT / "packaging" / "htnd-gui.ico"),
+    upx=False,  # UPX shrinks files further but makes antivirus false alarms more likely.
+)

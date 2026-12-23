@@ -1,0 +1,47 @@
+"""The GitHub and Discord logos for the About screen, copied from guiwallet's assets and kept in code so the one-file exe needs no data files."""
+
+import base64
+
+from PySide6.QtGui import QPixmap
+
+GITHUB = (
+    "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAER0lEQVRogc2aS2wVVRjH/2ds"
+    "EVpQG0RRq5YYozRR2RhwYURjwVegC+MGFGQBxLVx4yNufcbEGBKJLozRxCghcWFMJAYNaqHGYAgaq9EAoSaU2xYtrbfYn4szzR2G"
+    "mXPO3Dtz5b9p0vM9ft88znfOmWtUgoBFktZLul9Sv6Q+ScskdccmU5JOSfpD0lFJX0j63BgzXUb+pgT0AFuBvcAUxTUV+24FetoJ"
+    "3g08D0w2AZ2nSeA5oKtK8A5gJzBaInhaJ+McHWXD9wLDFYKnNQz0lgW/hmqvep5GgdWtwm8GZv4H+HlNA5tbgb9YtCmP0+TAr5a0"
+    "X9KlTVVfvmYkrTXGDKUHLigA+/IckrQ8I9AZSXVJV5ZNGOt0/Hdpxtifku40xpzI9cZOla7ZZm1sdyPwNHCihMdjDHgBuCmOvcJh"
+    "O4xrisXOwXn6O+0MdAEvcn4nPgZ8CewB3gF2Ax8D+4BfE3azwBtkdGHgFwfHjjz4btzT5feOwnuBR4Crc69Ow7YHGABuddjscXCc"
+    "JKtjY1u5S/t8cGUJeNfD8mzaoQc443E61MYCPvGwTBI/elHss1HSEk/clUBnpeQN3eYZv0zSBqlRwGBA0KnYsVJhJwoCTAfnHbqA"
+    "s55bBvBQpeQJAXcAdQ/PFLBIwGAA/Gftgk8UsSuAa2Mkuw306a2qgZvMORDJ7mFdqsvuYdsqY8wRScc9Zv2R7Abcpd+MMTOlUBXX"
+    "Ec94XyR7euDSeEkwzWjCM74sUuPoI0+VT50t5O6OZNfaLlW1dA6RL/d0JHvg5AwCZG582iDf4z0WSRrzGHVIWlUOT7iApfJPMGMh"
+    "d0CSHmiZqLjWqbHUydOpSNKPAcEebZ2nsEJy/iDg4YCWDfBY5cixsGdRIXpQwOXAvwHGvwPtWI12AkMBPOeAJfNOBwMr/qrKIoAF"
+    "wEeBLAeSjtsDnQB+Au6qAL6fsCs/ry1J5y5gPGWwF3gCeCljbA74FNgAXNEC9GJgHfAB9pEI1WlgYTrY6ymjg8A18dj1wNGcYHPA"
+    "CPAhcHcA9CrgvTheyLuXpdeyAi8HJlKGx4Eb4vE+3B81jgGLAwroBA43CQ5QA7I7NPBUhsPPxC8u8Lgj8DM++EQeVxyfdroCR2S/"
+    "SK8mbLYDf6XG68DtBQq4rkn4IeC87px1uHuLpO8kJV/Os5J6jTHjsU2PpAHZ1eKopP3GmFpoAXGMc5IuKeBSk7TGGDMSEvxeLjwV"
+    "2FUEMCBHkQ8ndeKD5SIJtmQE2g2Usj/IuEAubcuL41znY5vF25IWJP49K+lbSSOSpmVP9PokrTfG/FOggFnZpbpLs5K2GWPeD42b"
+    "legebOPwqdA3XvyNawK4r2nwVLKbgQOehN4ekIo554j1DbCyFPhEQoOdQms5SX2Hw+l4WZrE9iLfRqZ5AVdh10djLRaQvAM14BXg"
+    "2qq4swAWAk9iPye92YT/y8DXwA6q/I3Exa7/AGRnu4/yydijAAAAAElFTkSuQmCC"
+)
+
+DISCORD = (
+    "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAA7EAAAOxAGVKw4bAAADmUlEQVRoge2Z22tcVRTGf3tq"
+    "pY3VqrW1qbVpowkiVui7VVBo1VItCBVEJKKC14eCeKEo6ov+A2IfBEFQqoIvXkAq4p+g2AvaUttqG6VekknNGDX9+bDPxEkyc+bs"
+    "zOSG88GBmb33t9a39j5nn7X2gQ466OD/DbVfXTMD3pVq32xoaub4RvVJ9X110Ii3Z2Dn3Yx7Rn1PfULdPBuaUbvV59RvrY9/1Gtr"
+    "xi9XV6nrs2uVurymv18db2DriPqMurYdwrepH2cCm+Goekgt54wpZ2OOFrD3t/qRui1PY8gRfz3wFbC05ZloDX8BW0IIh+t1lnKI"
+    "bzD/4gEuBPapdSe7bgDqAHDzLIpKxVbgwXod06JSLwKOA8lb4yzjJ+CaEMJobWO9FXichSceYC3w1NTGSSugdgEngNVzoykZvwG9"
+    "IYThasPUFXiMhSse4HLgkdqGiRXInvJjQO8ci0rFcaAvhHAeJq/ArSx88RA13l79UxvAw3OvZcZ4qPojwMTD+yuwbL4UJWIUuCKE"
+    "UKmuwG0sHvEAXWS3UTWAOxMNnAUGgPXE/fle4GQC/zRwH9ANXAXcDwwmarh74pd6okB2WMUpdd1Ua+pl6tcF+N+p07ZqdU3BLLWK"
+    "Y7XEFNzTaErUmwrwt+fw70jUshp1ewJhxAZZYcHV/DmPm/F/SdCzswRsaWa0BodCCDYZczCn75sCPo4k6NlcAvoTCCsLjLm0RX6R"
+    "MVVsKhF3gaLoUy9p1KkuBfIK8xvUhtu1sW6+LkHPxtQAlgAv5PTvARoGSHzXPJvT/zxpVWAP6tmEh0ZjsT0w1ZJ6l3quAL+i7q7D"
+    "363+mahlMKgjwIqEqKs4AHxBLLq3ArsS+Z8AXxLTmVuAHTPQMBzUMWLhvBgxFtTz5ByvLHCMl4DKfKtoASMlYGi+VbSAcgkYbjrs"
+    "P7wDvEXMx9uNc8CbwP4EzkgJeBUoFyScJu7V3cQDgM+BsQSHUzGW2XgUWAe8mPkogjLwGgDqBvVAwb23or6u9mTcLmMW+ZLxyP2g"
+    "+ruTD4TH1SH1sPqB+rK6w1gJovaq+xLeA5+pV08LSR1Qfyxo5MNmU6SuyK5mGeynBX3+oD7QzGmXulcdzjE0qm5qFkBRGL8X5M3+"
+    "kPH7RPGyV12pPq2erGNwb7vE1/h7pY6f79U95iSQRQxfoO4y3rsV4xeUtr+51WXGkvIPdb+6U13SbicXqxvaanSy/R51JnlZBx10"
+    "sFjxL5Rwkeg2EgYGAAAAAElFTkSuQmCC"
+)
+
+
+def pixmap(encoded: str) -> QPixmap:
+    image = QPixmap()
+    image.loadFromData(base64.b64decode(encoded), "PNG")
+    return image
