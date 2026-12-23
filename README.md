@@ -1,6 +1,6 @@
 # HTND-gui
 
-A Windows application for running a [Hoosat](https://github.com/HoosatNetwork/HTND) node without the command line.
+A GUI application for running a [Hoosat](https://github.com/HoosatNetwork/HTND) node without the command line.
 It downloads `htnd` from the official Hoosat releases and runs it unchanged.
 
 ## What it does
@@ -39,8 +39,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## Credits
 
-- [HTND](https://github.com/HoosatNetwork/HTND) by Hoosat Oy and contributors, the node this app runs (ISC licence). It is downloaded, not bundled.
-- [HOOSATWORLD](https://quicksync.hoosatworld.net/) for the Quick sync archive.
+- [HTND](https://github.com/HoosatNetwork/HTND), the node this app runs (ISC licence). It is downloaded, not bundled.
+- [HOOSATWORLD](https://quicksync.hoosatworld.net/) by Chargn, for the Quick sync archive.
 - Built with [Qt for Python (PySide6)](https://doc.qt.io/qtforpython-6/) and [psutil](https://github.com/giampaolo/psutil).
 
 ## Licence
