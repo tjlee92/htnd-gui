@@ -198,3 +198,17 @@ def test_the_cycle_theme_keeps_the_icons_moving_when_the_window_is_hidden(window
         assert len(drawn) == 10 // main_window.ICON_EVERY_FRAMES
     finally:
         theme.apply("amber")
+
+
+def test_minimizing_to_the_tray_only_hides_the_window_when_there_is_a_tray(window, monkeypatch):
+    """Some Linux desktops have no tray. A window hidden there could never be brought back, so it is minimized."""
+    from PySide6.QtWidgets import QSystemTrayIcon
+
+    window.show()
+    monkeypatch.setattr(QSystemTrayIcon, "isSystemTrayAvailable", staticmethod(lambda: False))
+    window._to_tray()
+    assert window.isVisible() and window.isMinimized()
+    window.showNormal()
+    monkeypatch.setattr(QSystemTrayIcon, "isSystemTrayAvailable", staticmethod(lambda: True))
+    window._to_tray()
+    assert not window.isVisible()

@@ -15,6 +15,7 @@ from htnd_gui.ui.main_window import MainWindow
 def run() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("HTND-gui")
+    app.setDesktopFileName("htnd-gui")  # Linux: matches the menu entry that install.sh writes, so the window gets its icon.
     app.setQuitOnLastWindowClosed(False)  # The tray keeps the app alive while the window is hidden.
 
     single = SingleInstance(paths.home())

@@ -50,13 +50,14 @@ docker run --rm --platform "$platform" -e NAME="$name" -e MIRROR="${UBUNTU_MIRRO
   python -m pip install -q -r requirements.txt -r requirements-dev.txt
   useradd -m tester && chown -R tester /build
   su tester -c "PATH=$PATH PYTHONPATH=src QT_QPA_PLATFORM=offscreen python -m pytest -q tests"
-  python packaging/make_icon.py >/dev/null
+  QT_QPA_PLATFORM=offscreen python packaging/make_icon.py >/dev/null
   python -m PyInstaller --noconfirm --clean --distpath out --workpath work packaging/htnd-gui.spec >/dev/null
   mkdir -p pack/HTND-gui
   cp out/HTND-gui LICENSE THIRD-PARTY-NOTICES.md pack/HTND-gui/
   cp packaging/htnd-gui.png pack/HTND-gui/HTND-gui.png
   cp packaging/linux/install.sh pack/HTND-gui/
-  chmod +x pack/HTND-gui/HTND-gui pack/HTND-gui/install.sh
+  chmod 644 pack/HTND-gui/LICENSE pack/HTND-gui/THIRD-PARTY-NOTICES.md pack/HTND-gui/HTND-gui.png
+  chmod 755 pack/HTND-gui/HTND-gui pack/HTND-gui/install.sh
   mkdir -p /src/dist
   tar -C pack -czf "/src/dist/$NAME" HTND-gui
   chown "$(stat -c %u:%g /src)" /src/dist "/src/dist/$NAME"

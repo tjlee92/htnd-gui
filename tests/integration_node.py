@@ -1,6 +1,6 @@
 """Drives NodeManager against a real htnd. Run by hand, not by pytest:
 
-    python tests/integration_node.py <folder holding htnd.exe and htnctl.exe> <empty working folder>
+    python tests/integration_node.py <folder holding htnd and htnctl (htnd.exe and htnctl.exe on Windows)> <empty working folder>
 
 It only ever uses a devnet node with its own data folder and ports 52420/52421, so it cannot reach real
 node data or real peers. It starts only processes of its own and ends only those.
@@ -22,7 +22,7 @@ bin_dir = Path(sys.argv[1])
 work = Path(sys.argv[2])
 os.environ["HTND_GUI_HOME"] = str(work / "home")  # The app only runs the htnd it installed itself: put a copy there.
 
-from htnd_gui import node, paths
+from htnd_gui import node, paths, system
 from htnd_gui.system import EXE_SUFFIX as EXE  # noqa: E402
 from htnd_gui.restart import RestartPolicy
 from htnd_gui.settings import Settings
@@ -40,6 +40,14 @@ def make(name: str) -> Settings:
     shutil.rmtree(data, ignore_errors=True)
     settings = Settings(data_dir=str(data), network="devnet", extra_args=EXTRA)
     return settings
+
+
+def end_now(pid: int) -> None:
+    """End a process at once, as a crash would."""
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+    else:
+        os.kill(pid, 9)
 
 
 def wait(condition, seconds: float, what: str) -> None:
@@ -88,7 +96,7 @@ check(any("stopped cleanly in" in line for line in manager.lines), "1. the stop 
 manager.start()
 wait(lambda: manager.state == node.RUNNING, 60, "RUNNING (2)")
 pid = manager._proc.pid
-subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+end_now(pid)
 wait(lambda: manager.state == node.RESTARTING, 20, "RESTARTING")
 counts = []
 manager.countdown.connect(lambda left, n, limit: counts.append((left, n, limit)))
@@ -104,7 +112,7 @@ manager.policy = RestartPolicy(delays=(1, 1), stable_after=600)
 manager.start()
 for round_ in range(3):
     wait(lambda: manager.state == node.RUNNING, 60, f"RUNNING (3.{round_})")
-    subprocess.run(["taskkill", "/F", "/PID", str(manager._proc.pid)], capture_output=True)
+    end_now(manager._proc.pid)
     wait(lambda: manager.state in (node.RESTARTING, node.FAILED), 20, f"reaction (3.{round_})")
     if manager.state == node.FAILED:
         break
@@ -116,7 +124,7 @@ settings.auto_restart = False
 manager.policy = RestartPolicy(delays=(1,), stable_after=600)
 manager.start()
 wait(lambda: manager.state == node.RUNNING, 60, "RUNNING (4)")
-subprocess.run(["taskkill", "/F", "/PID", str(manager._proc.pid)], capture_output=True)
+end_now(manager._proc.pid)
 wait(lambda: manager.state in (node.RESTARTING, node.FAILED), 20, "reaction (4)")
 check(manager.state == node.FAILED and not manager.last_failure.gave_up, "4. no restart when the setting is off")
 
@@ -138,7 +146,7 @@ free_ports()
 settings = make("data-e")
 outside = subprocess.Popen(
     [str(bin_dir / f"htnd{EXE}"), f"--appdir={settings.data_dir}", "--devnet", "--utxoindex", *EXTRA.split()],
-    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW,
+    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=system.HIDDEN,
 )
 try:
     time.sleep(8)
@@ -195,7 +203,7 @@ settings = make("data-h")
 settings.extra_args = EXTRA + " --saferpc"
 outside = subprocess.Popen(
     [str(bin_dir / f"htnd{EXE}"), f"--appdir={settings.data_dir}", "--devnet", "--utxoindex", *settings.extra_args.split()],
-    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW,
+    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=system.HIDDEN,
 )
 refusals = []
 manager.stop_refused.connect(refusals.append)

@@ -1,6 +1,6 @@
 # HTND-gui
 
-A GUI application for running a [Hoosat](https://github.com/HoosatNetwork/HTND) node without the command line.
+A GUI application for Windows and Linux for running a [Hoosat](https://github.com/HoosatNetwork/HTND) node without the command line.
 It downloads `htnd` from the official Hoosat releases and runs it unchanged.
 
 ## What it does
@@ -16,26 +16,41 @@ It downloads `htnd` from the official Hoosat releases and runs it unchanged.
 
 ## Using it
 
-Put `HTND-gui.exe` in a folder of its own and run it. Everything it creates (settings, `htnd.exe`, the node's data)
-stays in that folder. Delete the folder to remove it.
+**Windows:** put `HTND-gui.exe` in a folder of its own and run it. Everything it creates (settings, `htnd.exe`,
+the node's data) stays in that folder. Delete the folder to remove it.
 
 The exe is not code-signed, so Windows SmartScreen may warn on first run. Choose **More info**, then **Run anyway**.
+
+**Linux:** unpack the `.tar.gz` into a folder of its own and run `HTND-gui`. Everything it creates stays in that folder
+(the node's data is in `htnd-data`). To add it to your applications menu, run `sh install.sh` (`sh install.sh --remove` undoes it).
+Two builds are made: `amd64` (ordinary PCs and servers: Ubuntu 22.04, Debian 12, Fedora 36 and newer) and `aarch64`
+(ARM, such as a Raspberry Pi with a 64-bit system: Ubuntu 24.04, Debian 13, Fedora 40 and newer; **not** Raspberry Pi OS "Bookworm").
+The aarch64 build has not been tried on real ARM hardware.
+On a desktop without a system tray (GNOME's default), "Minimize to tray" minimizes the window instead.
 
 It contacts GitHub every hour to check for a newer `htnd`, and to download it. It sends no personal data.
 
 ## Building from source
 
-Requires Windows and Python 3.13 (the `py` launcher).
+Requires Python 3.13.
 
 ```powershell
-# run from source (everything goes in .\dev-home, never in a real folder)
+# Windows: run from source (everything goes in .\dev-home, never in a real folder)
 powershell -ExecutionPolicy Bypass -File run.ps1
 
-# run the tests, then build dist\HTND-gui-v<version>-windows-amd64.exe
+# Windows: run the tests, then build dist\HTND-gui-v<version>-windows-amd64.exe
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
 `build.ps1` installs the pinned dependencies into a private `.venv` folder. Nothing is installed system-wide.
+
+```sh
+# Linux package, built in Docker (from Linux, or from Windows with Docker Desktop):
+sh build-linux.sh            # dist/HTND-gui-v<version>-linux-amd64.tar.gz
+sh build-linux.sh aarch64    # dist/HTND-gui-v<version>-linux-aarch64.tar.gz (emulated, so slow)
+```
+
+Both build scripts run the tests first.
 
 ## Credits
 

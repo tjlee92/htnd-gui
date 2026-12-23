@@ -660,6 +660,9 @@ class MainWindow(QWidget):
             self.flow.stop_job()
 
     def _to_tray(self, still: str = "The node keeps running.") -> None:
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            self.showMinimized()  # Some Linux desktops have no tray: a hidden window could not be brought back.
+            return
         self.hide()
         if not self._told_about_tray:
             self._told_about_tray = True
