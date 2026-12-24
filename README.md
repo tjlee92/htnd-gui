@@ -21,8 +21,11 @@ the node's data) stays in that folder. Delete the folder to remove it.
 
 The exe is not code-signed, so Windows SmartScreen may warn on first run. Choose **More info**, then **Run anyway**.
 
-**Linux:** unpack the `.tar.gz` into a folder of its own and run `HTND-gui`. Everything it creates stays in that folder
-(the node's data is in `htnd-data`). To add it to your applications menu, run `sh install.sh` (`sh install.sh --remove` undoes it).
+**Linux:** unpack the `.tar.gz` into a folder of its own and double-click **Start HTND-gui** (the launcher file). On some
+desktops you must first right-click it and choose "Allow Launching". `HTND-gui.sh` does the same, and from a terminal you can
+run `./HTND-gui`. A file manager may not start the `HTND-gui` program itself when you double-click it, which is why the launcher
+is there. Everything it creates stays in that folder (the node's data is in `htnd-data`). To add it to your applications menu,
+run `sh install.sh` (`sh install.sh --remove` undoes it).
 Two builds are made: `amd64` (ordinary PCs and servers: Ubuntu 22.04, Debian 12, Fedora 36 and newer) and `aarch64`
 (ARM, such as a Raspberry Pi with a 64-bit system: Ubuntu 24.04, Debian 13, Fedora 40 and newer; **not** Raspberry Pi OS "Bookworm").
 The aarch64 build has only been tested in an emulated ARM machine (its tests pass, it starts, and it offers the ARM htnd release), not on real ARM hardware.

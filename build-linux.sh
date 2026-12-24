@@ -55,9 +55,9 @@ docker run --rm --platform "$platform" -e NAME="$name" -e MIRROR="${UBUNTU_MIRRO
   mkdir -p pack/HTND-gui
   cp out/HTND-gui LICENSE THIRD-PARTY-NOTICES.md pack/HTND-gui/
   cp packaging/htnd-gui.png pack/HTND-gui/HTND-gui.png
-  cp packaging/linux/install.sh pack/HTND-gui/
+  cp packaging/linux/install.sh packaging/linux/HTND-gui.sh packaging/linux/HTND-gui.desktop pack/HTND-gui/
   chmod 644 pack/HTND-gui/LICENSE pack/HTND-gui/THIRD-PARTY-NOTICES.md pack/HTND-gui/HTND-gui.png
-  chmod 755 pack/HTND-gui/HTND-gui pack/HTND-gui/install.sh
+  chmod 755 pack/HTND-gui/HTND-gui pack/HTND-gui/install.sh pack/HTND-gui/HTND-gui.sh pack/HTND-gui/HTND-gui.desktop
   mkdir -p /src/dist
   tar -C pack -czf "/src/dist/$NAME" HTND-gui
   chown "$(stat -c %u:%g /src)" /src/dist "/src/dist/$NAME"

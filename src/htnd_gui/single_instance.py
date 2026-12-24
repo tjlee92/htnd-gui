@@ -52,4 +52,10 @@ class SingleInstance(QObject):
         self.watcher.fileChanged.connect(changed)
 
     def release(self) -> None:
+        if self.watcher is not None:  # This copy made the request file, so it removes it.
+            self.watcher = None
+            try:
+                self.request.unlink()
+            except OSError:
+                pass
         self.lock.unlock()

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Start HTND-gui
+Comment=Run a Hoosat node without the command line
+Exec=sh -c 'cd "$(dirname "$1")" && exec ./HTND-gui' sh %k
+Terminal=false
+Categories=Network;
