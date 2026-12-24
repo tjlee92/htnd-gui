@@ -61,7 +61,44 @@ def test_old_settings_that_started_the_node_are_switched_off_once(isolated_home)
 
 def test_broken_settings_file_gives_defaults(isolated_home):
     paths.settings_file().write_text("{not json", encoding="utf-8")
-    assert settings.load() == settings.Settings()
+    assert settings.load() == settings.Settings(extra_args=settings.DEFAULT_ARGS)
+
+
+def test_a_new_install_starts_with_the_default_peers(isolated_home):
+    s = settings.load()  # No file yet.
+    assert s.extra_args == settings.DEFAULT_ARGS and s.extra_args.count("-a ") == 6
+    args = nodeargs.build_args(s)
+    assert args[:2] == [f"--appdir={isolated_home / DATA_FOLDER}", "--utxoindex"]
+    assert args[2:] == [part for peer in settings.DEFAULT_PEERS for part in ("-a", peer)]
+    assert nodeargs.option_count(s) == 0  # They are not counted as options the user set.
+
+
+def test_old_empty_launch_parameters_get_the_default_peers_once(isolated_home):
+    paths.settings_file().write_text(json.dumps({"version": 2, "extra_args": "", "setup_done": True}), encoding="utf-8")
+    loaded = settings.load()
+    assert loaded.extra_args == settings.DEFAULT_ARGS and loaded.setup_done and loaded.version == 3
+    loaded.extra_args = ""  # The user removes them on purpose.
+    settings.save(loaded)
+    assert settings.load().extra_args == ""  # And they stay removed.
+
+
+def test_old_launch_parameters_the_user_wrote_are_left_alone(isolated_home):
+    paths.settings_file().write_text(json.dumps({"version": 2, "extra_args": "--maxinpeers=64"}), encoding="utf-8")
+    assert settings.load().extra_args == "--maxinpeers=64"
+
+
+def test_the_default_peers_are_left_out_off_mainnet_and_with_connect(isolated_home):
+    mine = "-a 203.0.113.5:42421"
+    testnet = nodeargs.build_args(settings.Settings(network="testnet", extra_args=f"{settings.DEFAULT_ARGS} {mine}"))
+    assert testnet[-2:] == ["-a", "203.0.113.5:42421"] and testnet.count("-a") == 1  # Only the user's own stays.
+    connect = nodeargs.build_args(settings.Settings(extra_args=f"{settings.DEFAULT_ARGS} --connect=203.0.113.9:42421"))
+    assert "-a" not in connect and connect[-1] == "--connect=203.0.113.9:42421"
+    a, b, c = settings.DEFAULT_PEERS[:3]
+    forms = nodeargs.build_args(settings.Settings(network="testnet", extra_args=f"-a{a} --addpeer {b} --addpeer={c} {mine}"))
+    assert forms[-2:] == ["-a", "203.0.113.5:42421"] and len(forms) == 5  # --appdir, --testnet and --utxoindex are the others.
+    kept = nodeargs.build_args(settings.Settings(extra_args=f"-a {a} {mine}"))  # Mainnet, no --connect: nothing is dropped.
+    assert kept[2:] == ["-a", a, "-a", "203.0.113.5:42421"]
+    assert nodeargs.option_count(settings.Settings(extra_args=f"{settings.DEFAULT_ARGS} {mine}")) == 1
 
 
 def test_htnctl_sits_beside_htnd():

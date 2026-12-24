@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from htnd_gui import paths, system
-from htnd_gui.settings import Settings
+from htnd_gui.settings import DEFAULT_PEERS, Settings
 
 
 @dataclass(frozen=True)
@@ -76,8 +76,8 @@ def extra_list(settings: Settings) -> list[str]:
 
 
 def option_count(settings: Settings) -> int:
-    """How many options the user has set, for the "3 set" next to the link."""
-    return sum(1 for token in extra_list(settings) if token.startswith("-"))
+    """How many options the user has set, for the "3 set" next to the link. The default peers are not counted."""
+    return sum(1 for token in _without_default_peers(extra_list(settings)) if token.startswith("-"))
 
 
 def has_flag(arguments: list[str], name: str) -> bool:
@@ -115,6 +115,27 @@ def _without_option(arguments: list[str], name: str, short: str = "") -> list[st
     return kept
 
 
+def _without_default_peers(arguments: list[str]) -> list[str]:
+    """The arguments without `-a <peer>` (or `--addpeer`) for the default peers. Peers the user added stay."""
+    kept = []
+    position = 0
+    while position < len(arguments):
+        argument = arguments[position]
+        value, used = None, 1
+        if argument in ("-a", "--addpeer") and position + 1 < len(arguments):
+            value, used = arguments[position + 1], 2
+        elif argument.startswith("--addpeer="):
+            value = argument.split("=", 1)[1]
+        elif argument.startswith("-a") and not argument.startswith("--") and len(argument) > 2:
+            value = argument[2:]
+        if value in DEFAULT_PEERS:
+            position += used
+        else:
+            kept.append(argument)
+            position += 1
+    return kept
+
+
 # ---- the command line ----
 
 def data_dir(settings: Settings) -> Path:
@@ -147,6 +168,9 @@ def locked_args(settings: Settings) -> list[str]:
 def build_args(settings: Settings) -> list[str]:
     extra = _without_option(extra_list(settings), "appdir", "b")
     extra = [a for a in extra if a != "--utxoindex" and not a.startswith("--utxoindex=")]  # Already added above.
+    if network(settings).flag or has_flag(extra, "connect"):
+        # The default peers are mainnet's, and htnd refuses to start with both --addpeer and --connect.
+        extra = _without_default_peers(extra)
     return locked_args(settings) + extra
 
 

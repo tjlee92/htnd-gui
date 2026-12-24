@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QPlainTextEdit, QVBoxLayout, QWidget
 
 from htnd_gui import nodeargs
-from htnd_gui.settings import Settings
+from htnd_gui.settings import DEFAULT_ARGS, Settings
 from htnd_gui.ui import theme
 from htnd_gui.ui.widgets import button, card, label
 
@@ -45,7 +45,7 @@ class LaunchDialog(QDialog):
         heading.setStyleSheet("font-size: 19px; font-weight: 600;")
         column.addWidget(heading)
         column.addSpacing(8)
-        column.addWidget(label("Extra options for htnd, written as you would type them after htnd. Leave this empty to use the defaults.", "muted", wrap=True))
+        column.addWidget(label("Extra options for htnd, written as you would type them after htnd. The peers listed at first are the defaults for mainnet. You can remove them.", "muted", wrap=True))
 
         column.addSpacing(14)
         column.addWidget(label("Always added by HTND-gui", "note"))
@@ -84,7 +84,7 @@ class LaunchDialog(QDialog):
         column.addSpacing(16)
         row = QHBoxLayout()
         reset = button("Reset to defaults", "link")
-        reset.clicked.connect(lambda: self.edit.setPlainText(""))
+        reset.clicked.connect(lambda: self.edit.setPlainText(DEFAULT_ARGS))
         cancel = button("Cancel")
         cancel.clicked.connect(self.reject)
         self.save = button("Save", "primary")
