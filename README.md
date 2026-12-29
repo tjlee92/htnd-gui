@@ -3,6 +3,8 @@
 A GUI application for Windows and Linux for running a [Hoosat](https://github.com/HoosatNetwork/HTND) node without the command line.
 It downloads `htnd` from the official Hoosat releases and runs it unchanged.
 
+<p align="center"><img src="docs/images/6-synced.png" alt="HTND-gui with a synced node" width="720"></p>
+
 ## What it does
 
 - Starts and stops the node, and shows its state: syncing, synced, peers, disk use and memory use.
@@ -30,14 +32,30 @@ grows over time, so more is better). A node works best on a PC that stays on.
 2. **Set up.** The first time, a screen called **Set up your node** appears. It shows the `htnd` version it will download
    and the folder where the blockchain data will be stored. The default folder is fine. Click **Download and continue**
    and wait for the download to finish. This happens only once.
+
+   <p align="center"><img src="docs/images/1-first-run.png" alt="The Set up your node screen" width="720"></p>
+
 3. **Start the node.** On the **Status** tab, click the big round button in the middle (**Start node**).
-   - If the app offers **Quick sync**, choose it. It downloads a recent copy of the blockchain, so your node is ready in
+
+   <p align="center"><img src="docs/images/2-start.png" alt="The Status tab with the node stopped" width="720"></p>
+
+   - If the app offers **Quick sync** (a window like the one below), choose it. It downloads a recent copy of the blockchain, so your node is ready in
      minutes instead of days. It needs about 7 GB of free space while it works. Choose **Normal sync** if you prefer to
      download everything from the network yourself (this takes much longer).
+
+     <p align="center"><img src="docs/images/3-quick-sync-offer.png" alt="The Quick sync offer" width="720"></p>
+
+     <p align="center"><img src="docs/images/4-quick-sync-progress.png" alt="Quick sync downloading" width="720"></p>
+
 4. **Wait while it syncs.** The ring shows a percentage and the step it is on. You can close the window to the tray or
    leave it open. The first sync can take a while; it continues where it left off if you stop and start again.
+
+   <p align="center"><img src="docs/images/5-syncing.png" alt="The node syncing" width="720"></p>
+
 5. **Done.** When the ring says **Synced** (green), your node is working and helping the network. Leave it running.
    The **Peers** number shows how many other nodes it is connected to.
+
+   <p align="center"><img src="docs/images/6-synced.png" alt="A synced node" width="720"></p>
 
 **To stop the node,** click the big round button again (it turns red and says **Stop node**) and confirm. Wait for it to
 finish. Do not just switch the PC off while the node runs.
