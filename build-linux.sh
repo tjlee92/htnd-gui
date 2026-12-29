@@ -1,14 +1,12 @@
 #!/bin/sh
-# Builds the Linux version, dist/HTND-gui-v<version>-linux-<amd64|aarch64>.tar.gz, with Docker.
+# Builds the Linux version, dist/HTND-gui-v<version>-linux-amd64.tar.gz, with Docker.
 #
 #   sh build-linux.sh            for amd64 (ordinary PCs and servers)
-#   sh build-linux.sh aarch64    for aarch64 (ARM: Raspberry Pi 4 and 5 with a 64-bit system, ARM servers)
 #
 # amd64 is built on Ubuntu 22.04, old on purpose: the result then runs on Ubuntu 22.04, Debian 12, Mint 21,
 # Fedora 36 and newer. It can't go older: PySide6 6.12 needs glibc 2.34.
-# aarch64 is built on Ubuntu 24.04, because PySide6 6.12 for ARM needs glibc 2.39. It runs on Ubuntu 24.04,
-# Debian 13, Fedora 40 and newer. It does NOT run on Raspberry Pi OS "Bookworm" (Debian 12).
-# The aarch64 build runs in an emulated ARM machine, so it is slow (some tens of minutes).
+# There is no ARM build for now. (It would need Ubuntu 24.04, as PySide6 6.12 for ARM needs glibc 2.39, and an
+# emulated ARM machine, which takes about half an hour.)
 #
 # If Ubuntu's main server can't be reached, use one of its official mirrors instead:
 #
@@ -23,8 +21,7 @@ export MSYS_NO_PATHCONV=1
 arch="${1:-amd64}"
 case "$arch" in
   amd64) platform=linux/amd64; image=ubuntu:22.04 ;;
-  aarch64) platform=linux/arm64; image=ubuntu:24.04 ;;
-  *) echo "Unknown kind of processor: $arch (use amd64 or aarch64)" >&2; exit 1 ;;
+  *) echo "Unknown kind of processor: $arch (only amd64 is built)" >&2; exit 1 ;;
 esac
 version="$(sed -n 's/^__version__ = "\(.*\)".*/\1/p' src/htnd_gui/__init__.py | tr -d '\r')"
 name="HTND-gui-v$version-linux-$arch.tar.gz"

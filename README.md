@@ -14,7 +14,66 @@ It downloads `htnd` from the official Hoosat releases and runs it unchanged.
 - Shows the node's log, with search and filters, and runs common node commands (peers, bans) after asking first.
 - Can keep running in the system tray.
 
-## Using it
+## Step-by-step guide
+
+New to this? Follow these steps. You do not need to type any commands.
+
+**Before you start:** you need a PC with an internet connection and about **10 GB of free disk space** (the blockchain data
+grows over time, so more is better). A node works best on a PC that stays on.
+
+1. **Download and open.**
+   - **Windows:** create a new folder (for example `C:\Hoosat`), put `HTND-gui.exe` in it, and double-click it.
+     If Windows shows a blue "Windows protected your PC" box, click **More info**, then **Run anyway**. This is normal for a
+     program that is not code-signed. If Windows asks about the firewall, choose **Allow**.
+   - **Linux:** unpack the `.tar.gz` into a new folder and double-click **Start HTND-gui**. If nothing happens, right-click it
+     and choose **Allow Launching**, then try again.
+2. **Set up.** The first time, a screen called **Set up your node** appears. It shows the `htnd` version it will download
+   and the folder where the blockchain data will be stored. The default folder is fine. Click **Download and continue**
+   and wait for the download to finish. This happens only once.
+3. **Start the node.** On the **Status** tab, click the big round button in the middle (**Start node**).
+   - If the app offers **Quick sync**, choose it. It downloads a recent copy of the blockchain, so your node is ready in
+     minutes instead of days. It needs about 7 GB of free space while it works. Choose **Normal sync** if you prefer to
+     download everything from the network yourself (this takes much longer).
+4. **Wait while it syncs.** The ring shows a percentage and the step it is on. You can close the window to the tray or
+   leave it open. The first sync can take a while; it continues where it left off if you stop and start again.
+5. **Done.** When the ring says **Synced** (green), your node is working and helping the network. Leave it running.
+   The **Peers** number shows how many other nodes it is connected to.
+
+**To stop the node,** click the big round button again (it turns red and says **Stop node**) and confirm. Wait for it to
+finish. Do not just switch the PC off while the node runs.
+
+**To close the window,** click the X. The app asks whether to **minimize to the tray** (the node keeps running) or
+**exit and stop the node**. Tick **Remember my choice** if you do not want to be asked again. To change it later, open
+**Settings**, **When I close the window**.
+
+### What the tabs are for
+
+| Tab | What it is for |
+|---|---|
+| **Status** | The big button, the sync progress, and your PC's CPU, memory and disk use. Start here. |
+| **Peers** | The other nodes you are connected to. |
+| **Network** | Facts about the Hoosat network, such as difficulty and supply. |
+| **Commands** | For advanced users: run node commands. It asks before anything risky. You can ignore this tab. |
+| **Log** | What the node is doing, in words. Look here if something goes wrong. |
+| **Settings** | Start the node when the app opens, memory limit, automatic restart, themes, and **Check for updates**. |
+| **About** | Version, links and credits. |
+
+### If something goes wrong
+
+- **"Port ... is already in use."** Another node, or another program, is using the same port. Close it, or stop the other
+  node, and start again.
+- **The numbers stopped moving.** If your internet dropped, the node needs a few minutes to notice. It reconnects by itself
+  when the internet is back. Just wait.
+- **The node closed with an error.** The app restarts it by itself (a few times). If it keeps failing, open the **Log** tab
+  and read the last lines.
+- **A new version of `htnd` is out.** A green bar appears under the tabs. Stop the node, open **Settings**, and click
+  **Update to** the new version.
+- **Disk almost full.** A bar appears under the tabs. Free some space, or move the data folder to a bigger drive.
+- **Start over with fresh data.** Right-click the big button to choose **Quick sync** or **Clean sync**. Both delete the
+  current node data, so the app asks first.
+- **Remove everything.** Close the app (and stop the node), then delete its folder. Nothing is installed elsewhere.
+
+## Installing, in short
 
 **Windows:** put `HTND-gui.exe` in a folder of its own and run it. Everything it creates (settings, `htnd.exe`,
 the node's data) stays in that folder. Delete the folder to remove it.
@@ -26,9 +85,7 @@ desktops you must first right-click it and choose "Allow Launching". `HTND-gui.s
 run `./HTND-gui`. A file manager may not start the `HTND-gui` program itself when you double-click it, which is why the launcher
 is there. Everything it creates stays in that folder (the node's data is in `htnd-data`). To add it to your applications menu,
 run `sh install.sh` (`sh install.sh --remove` undoes it).
-Two builds are made: `amd64` (ordinary PCs and servers: Ubuntu 22.04, Debian 12, Fedora 36 and newer) and `aarch64`
-(ARM, such as a Raspberry Pi with a 64-bit system: Ubuntu 24.04, Debian 13, Fedora 40 and newer; **not** Raspberry Pi OS "Bookworm").
-The aarch64 build has only been tested in an emulated ARM machine (its tests pass, it starts, and it offers the ARM htnd release), not on real ARM hardware.
+The Linux build is for `amd64` (ordinary 64-bit PCs and servers: Ubuntu 22.04, Debian 12, Fedora 36 and newer). There is no ARM build for now.
 On a desktop without a system tray (GNOME's default), "Minimize to tray" minimizes the window instead.
 
 It contacts GitHub every hour to check for a newer `htnd`, and to download it. It sends no personal data.
@@ -50,7 +107,6 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 ```sh
 # Linux package, built in Docker (from Linux, or from Windows with Docker Desktop):
 sh build-linux.sh            # dist/HTND-gui-v<version>-linux-amd64.tar.gz
-sh build-linux.sh aarch64    # dist/HTND-gui-v<version>-linux-aarch64.tar.gz (emulated, so slow)
 ```
 
 Both build scripts run the tests first.
